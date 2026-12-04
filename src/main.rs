@@ -1,5 +1,31 @@
-use bevy::prelude::*;
+use bevy::prelude::{App, Commands, Component, Query, Startup, Update, With};
+
+#[derive(Component)]
+struct Person;
+
+#[derive(Component)]
+struct Name(String);
+
+fn add_people(mut commands: Commands) {
+    commands.spawn((Person, Name("OuOSama".to_string())));
+    commands.spawn((Person, Name("John".to_string())));
+    commands.spawn((Person, Name("Tester".to_string())));
+}
+
+fn greet_people(query: Query<&Name, With<Person>>) {
+    for name in &query {
+        println!("hello {}!", name.0);
+    }
+}
+
+fn hello_world() {
+    println!("hello world!");
+}
 
 fn main() {
-    App::new().run();
+    App::new()
+        .add_systems(Startup, add_people)
+        .add_systems(Update, greet_people)
+        .add_systems(Update, hello_world)
+        .run();
 }
