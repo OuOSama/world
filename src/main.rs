@@ -1,31 +1,52 @@
-use bevy::prelude::{App, Commands, Component, Query, Startup, Update, With};
+mod plugins;
 
-#[derive(Component)]
-struct Person;
+use bevy::prelude::*;
+use plugins::camera::{ThirdPersonCameraPlugin, ThirdPersonCameraTarget};
+use plugins::movement::{MovementPlugin, Player};
 
-#[derive(Component)]
-struct Name(String);
+fn setup_world(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    // กล้อง
+    commands.spawn((
+        Camera3d::default(),
+        Transform::from_xyz(-3.0, 3.0, 6.0).looking_at(Vec3::ZERO, Vec3::Y),
+    ));
 
-fn add_people(mut commands: Commands) {
-    commands.spawn((Person, Name("OuOSama".to_string())));
-    commands.spawn((Person, Name("John".to_string())));
-    commands.spawn((Person, Name("Tester".to_string())));
-}
+    // แสง
+    commands.spawn((
+        DirectionalLight::default(),
+        Transform::from_xyz(4.0, 8.0, 4.0).looking_at(Vec3::ZERO, Vec3::Y),
+    ));
 
-fn greet_people(query: Query<&Name, With<Person>>) {
-    for name in &query {
-        println!("hello {}!", name.0);
-    }
-}
+    // พื้น
+    commands.spawn((
+        Mesh3d(meshes.add(Plane3d::default().mesh().size(10.0, 10.0))),
+        MeshMaterial3d(materials.add(Color::srgb(0.3, 0.5, 0.3))),
+    ));
 
-fn hello_world() {
-    println!("hello world!");
+    // ผู้เล่น
+    commands.spawn((
+        Mesh3d(meshes.add(Cuboid::new(1.0, 1.0, 1.0))),
+        MeshMaterial3d(materials.add(Color::WHITE)),
+        Transform::from_xyz(0.0, 0.5, 0.0),
+        ThirdPersonCameraTarget,
+        Player { speed: 5.0 },
+        children![(
+            Mesh3d(meshes.add(Cuboid::new(0.2, 0.2, 0.2))),
+            MeshMaterial3d(materials.add(Color::srgb(1.0, 0.3, 0.5))),
+            Transform::from_xyz(0.0, 0.0, -0.55), // -Z คือด้านหน้า
+        )],
+    ));
 }
 
 fn main() {
     App::new()
-        .add_systems(Startup, add_people)
-        .add_systems(Update, greet_people)
-        .add_systems(Update, hello_world)
+        .add_plugins(DefaultPlugins)
+        .add_plugins(ThirdPersonCameraPlugin)
+        .add_plugins(MovementPlugin)
+        .add_systems(Startup, setup_world)
         .run();
 }
