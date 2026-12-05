@@ -4,6 +4,9 @@ use bevy::prelude::*;
 use plugins::camera::{ThirdPersonCameraPlugin, ThirdPersonCameraTarget};
 use plugins::movement::{MovementPlugin, Player};
 use plugins::toon::ToonMaterial;
+use plugins::voxel::VoxelPlugin;
+
+use crate::plugins::ui::HudPlugin;
 
 fn setup_world(
     mut commands: Commands,
@@ -21,12 +24,6 @@ fn setup_world(
     commands.spawn((
         DirectionalLight::default(),
         Transform::from_xyz(4.0, 8.0, 4.0).looking_at(Vec3::ZERO, Vec3::Y),
-    ));
-
-    // พื้น
-    commands.spawn((
-        Mesh3d(meshes.add(Plane3d::default().mesh().size(10.0, 10.0))),
-        MeshMaterial3d(materials.add(Color::srgb(0.3, 0.5, 0.3))),
     ));
 
     // ผู้เล่น
@@ -49,9 +46,11 @@ fn setup_world(
 fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
-        .add_plugins(MaterialPlugin::<ToonMaterial>::default()) 
+        .add_plugins(MaterialPlugin::<ToonMaterial>::default())
         .add_plugins(ThirdPersonCameraPlugin)
         .add_plugins(MovementPlugin)
+        .add_plugins(VoxelPlugin)
+        .add_plugins(HudPlugin)
         .add_systems(Startup, setup_world)
         .run();
 }
