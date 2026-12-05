@@ -1,0 +1,1 @@
+git clone --depth 1 --branch v0.20.1 https://github.com/bevyengine/bevy bevy 
