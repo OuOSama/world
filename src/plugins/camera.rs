@@ -12,6 +12,8 @@ const ZOOM_STEP: f32 = 0.5;
 const WALL_MARGIN: f32 = 0.3;
 const ZOOM_IN_SPEED: f32 = 15.0;
 const ZOOM_OUT_SPEED: f32 = 6.0;
+const OFFSET_X: f32 = 0.0; // บวก = กล้องเยื้องขวา, ลบ = เยื้องซ้าย
+const OFFSET_Y: f32 = 0.0   ; // ความสูงจุดโฟกัสเหนือกลางตัว
 
 #[derive(Component)]
 pub struct ThirdPersonCameraTarget;
@@ -26,8 +28,8 @@ impl Plugin for ThirdPersonCameraPlugin {
 }
 
 struct CameraState {
-    wanted: f32,  
-    current: f32, 
+    wanted: f32,
+    current: f32,
 }
 
 impl Default for CameraState {
@@ -80,8 +82,9 @@ fn orbit_camera(
     camera.rotation = Quat::from_euler(EulerRot::YXZ, yaw, pitch, 0.0);
 
     // จุดที่กล้องมอง อยู่เหนือกลางตัวเล็กน้อย
-    let focus = target_transform.translation + Vec3::Y * 0.5;
+    let right = camera.right();
     let back = camera.back();
+    let focus = target_transform.translation + Vec3::Y * OFFSET_Y + right * OFFSET_X;
 
     // ยิง ray ถอยหลังจากตัวละคร โดยไม่นับตัวเอง
     let filter = |entity: Entity| entity != target_entity;

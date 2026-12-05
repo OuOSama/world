@@ -3,11 +3,13 @@ mod plugins;
 use bevy::prelude::*;
 use plugins::camera::{ThirdPersonCameraPlugin, ThirdPersonCameraTarget};
 use plugins::movement::{MovementPlugin, Player};
+use plugins::toon::ToonMaterial;
 
 fn setup_world(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut toon: ResMut<Assets<ToonMaterial>>,
 ) {
     // กล้อง
     commands.spawn((
@@ -30,7 +32,9 @@ fn setup_world(
     // ผู้เล่น
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(1.0, 1.0, 1.0))),
-        MeshMaterial3d(materials.add(Color::WHITE)),
+        MeshMaterial3d(toon.add(ToonMaterial {
+            color: LinearRgba::rgb(1.0, 0.5, 0.7),
+        })),
         Transform::from_xyz(0.0, 0.5, 0.0),
         ThirdPersonCameraTarget,
         Player { speed: 5.0 },
@@ -45,6 +49,7 @@ fn setup_world(
 fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
+        .add_plugins(MaterialPlugin::<ToonMaterial>::default()) 
         .add_plugins(ThirdPersonCameraPlugin)
         .add_plugins(MovementPlugin)
         .add_systems(Startup, setup_world)
